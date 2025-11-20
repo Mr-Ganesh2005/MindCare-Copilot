@@ -1,0 +1,37 @@
+from flask import Flask, request, jsonify
+from openai import OpenAI
+import os
+
+app = Flask(__name__)
+
+client = OpenAI(api_key="YOUR_OPENAI_API_KEY")
+
+@app.route('/translate', methods=['POST'])
+def translate_text():
+    data = request.json
+    user_query = data.get("text", "")
+
+    if not user_query:
+        return jsonify({"error": "No text provided"}), 400
+
+    # Translation prompt
+    prompt = f"Translate the following text into English and only output the translation:\n\n{user_query}"
+
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[{"role": "user", "content": prompt}]
+    )
+
+    translation = response.choices[0].message["content"]
+
+    return jsonify({
+        "original_text": user_query,
+        "translated_text": translation
+    })
+
+@app.route('/')
+def home():
+    return "Multilingual Query Handler API Running"
+
+if __name__ == "__main__":
+    app.run(debug=True)
