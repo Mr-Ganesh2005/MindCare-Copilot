@@ -1,12 +1,14 @@
 const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
+const path = require("path");
 const { GoogleGenAI } = require("@google/genai");
 
 dotenv.config();
 
 const app = express();
-const PORT = 5001;
+
+const PORT = process.env.PORT || 5001;
 
 app.use(cors());
 app.use(express.json());
@@ -15,10 +17,50 @@ const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
 });
 
-app.get("/", (req, res) => {
-  res.send("MindCare Copilot backend is running!");
+// Health check
+app.get("/api/health", (req, res) => {
+  res.json({
+    status: "ok",
+    message: "MindCare Copilot backend is running!",
+  });
 });
 
+// Chat API
+app.post("/api/chat", async (req, res) => {
+  try {
+    const { message } = req.body;
+
+    if (!message || !message.trim()) {
+      return res.status(400).json({
+        error: "Message is required",
+const express = require("express");
+const cors = require("cors");
+const dotenv = require("dotenv");
+const path = require("path");
+const { GoogleGenAI } = require("@google/genai");
+
+dotenv.config();
+
+const app = express();
+
+const PORT = process.env.PORT || 5001;
+
+app.use(cors());
+app.use(express.json());
+
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY,
+});
+
+// Health check
+app.get("/api/health", (req, res) => {
+  res.json({
+    status: "ok",
+    message: "MindCare Copilot backend is running!",
+  });
+});
+
+// Chat API
 app.post("/api/chat", async (req, res) => {
   try {
     const { message } = req.body;
@@ -45,6 +87,7 @@ app.post("/api/chat", async (req, res) => {
     res.json({
       reply: response.text,
     });
+
   } catch (error) {
     console.error("Gemini API error:", error);
 
@@ -54,6 +97,20 @@ app.post("/api/chat", async (req, res) => {
   }
 });
 
+// Serve React production build
+const buildPath = path.join(__dirname, "build");
+
+app.use(express.static(buildPath));
+
+// Send React app for normal browser requests
+app.use((req, res, next) => {
+  if (req.method === "GET" && !req.path.startsWith("/api")) {
+    return res.sendFile(path.join(buildPath, "index.html"));
+  }
+
+  next();
+});
+
 app.listen(PORT, () => {
-  console.log(`MindCare backend running on http://localhost:${PORT}`);
+  console.log(`MindCare Copilot running on port ${PORT}`);
 });
