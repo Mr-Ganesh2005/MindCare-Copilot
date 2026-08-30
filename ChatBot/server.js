@@ -35,38 +35,18 @@ app.post("/api/chat", async (req, res) => {
       });
     }
 
-    let response;
-
-    // Try Gemini up to 3 times
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      try {
-        response = await ai.models.generateContent({
-          model: "gemini-3.6-flash",
-          contents: message,
-          config: {
-            systemInstruction:
-              "You are MindCare Copilot, a supportive AI mental wellness companion. " +
-              "Be empathetic, calm, respectful, and encouraging. " +
-              "Do not claim to be a doctor or therapist. " +
-              "For serious or immediate safety concerns, encourage the user " +
-              "to contact a qualified professional or appropriate emergency service.",
-          },
-        });
-
-        break;
-      } catch (error) {
-        console.error(`Gemini attempt ${attempt} failed:`, error);
-
-        if (attempt === 3) {
-          throw error;
-        }
-
-        // Wait before trying again
-        await new Promise((resolve) =>
-          setTimeout(resolve, attempt * 2000)
-        );
-      }
-    }
+    const response = await ai.models.generateContent({
+      model: "gemini-3.6-flash",
+      contents: message,
+      config: {
+        systemInstruction:
+          "You are MindCare Copilot, a supportive AI mental wellness companion. " +
+          "Be empathetic, calm, respectful, and encouraging. " +
+          "Do not claim to be a doctor or therapist. " +
+          "For serious or immediate safety concerns, encourage the user " +
+          "to contact a qualified professional or appropriate emergency service.",
+      },
+    });
 
     res.json({
       reply: response.text,
@@ -93,7 +73,6 @@ app.use((req, res, next) => {
   next();
 });
 
-// Start server
 app.listen(PORT, () => {
   console.log(`MindCare Copilot running on port ${PORT}`);
 });
